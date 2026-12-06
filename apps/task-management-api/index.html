@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mis tareas</title><style>*{box-sizing:border-box}body{margin:0;background:#f5f5ed;color:#172d28;font:1rem/1.5 system-ui}main{max-width:60rem;margin:auto;padding:clamp(1rem,5vw,4rem)}h1{font:clamp(2.5rem,6vw,4.6rem)/1.05 Georgia;margin:.5em 0 .25em}section{background:#fff;border:1px solid #ced8ce;border-radius:1rem;padding:clamp(1rem,3vw,2rem);margin:1rem 0}label{display:grid;gap:.25rem}form,.actions{display:flex;align-items:end;gap:.8rem;flex-wrap:wrap}input,select,button{font:inherit;padding:.6rem;border:1px solid #a0afa4;border-radius:.4rem;max-width:100%}button{background:#164b3b;color:white;cursor:pointer}table{width:100%;border-collapse:collapse}td,th{padding:.65rem;text-align:left;border-bottom:1px solid #ddd;overflow-wrap:anywhere}.scroll{overflow:auto}:focus-visible{outline:3px solid #ce6516}small{color:#40594f}</style><main><h1>Mis tareas</h1><p>Organiza tareas por fecha y sigue su avance. Los datos se guardan en este navegador y dispositivo.</p><section><form id="entry"><label>Tarea<input required maxlength="200" name="tarea" type="text"></label><label>Fecha límite<input required maxlength="200" name="fecha" type="date"></label><button>Guardar</button></form></section><section><div class="actions"><label>Buscar<input id="search" type="search"></label><button id="backup">Exportar CSV</button></div><p id="status" role="status"></p><div class="scroll"><table><thead><tr><th>Tarea</th><th>Fecha límite</th><th>Estado</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></section></main><script>
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mis tareas</title><style>*{box-sizing:border-box}body{margin:0;background:#f5f5ed;color:#172d28;font:1rem/1.5 system-ui}main{max-width:60rem;margin:auto;padding:clamp(1rem,5vw,4rem)}h1{font:clamp(2.5rem,6vw,4.6rem)/1.05 Georgia;margin:.5em 0 .25em}section{background:#fff;border:1px solid #ced8ce;border-radius:1rem;padding:clamp(1rem,3vw,2rem);margin:1rem 0}label{display:grid;gap:.25rem}form,.actions{display:flex;align-items:end;gap:.8rem;flex-wrap:wrap}input,select,button{font:inherit;padding:.6rem;border:1px solid #a0afa4;border-radius:.4rem;max-width:100%}button{background:#164b3b;color:white;cursor:pointer}table{width:100%;border-collapse:collapse}td,th{padding:.65rem;text-align:left;border-bottom:1px solid #ddd;overflow-wrap:anywhere}.scroll{overflow:auto}:focus-visible{outline:3px solid #ce6516}small{color:#40594f}button{cursor:pointer}#cancel,.row-actions button,.secondary{background:white;color:#164b3b}.row-actions{display:flex;gap:.4rem;flex-wrap:wrap}details{margin-top:1.5rem;border-top:1px solid #ced8ce;padding-top:1rem}summary{cursor:pointer;font-weight:650}details .actions{margin:.8rem 0}h2{margin-top:0;font-size:1.2rem}.counts{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}.counts span{padding:.35rem .75rem;border-radius:2rem;background:#dfeae3;font-size:.88rem}</style><main><h1>Mis tareas</h1><p>Organiza tareas por fecha y sigue su avance. Los datos se guardan en este navegador y dispositivo.</p><div class="counts" id="counts"></div><section><h2>Registro</h2><form id="entry"><label>Tarea<input required maxlength="200" name="tarea" type="text"></label><label>Fecha límite<input required maxlength="200" name="fecha" type="date"></label><button>Guardar</button><button id="cancel" type="button" hidden>Cancelar edición</button></form></section><section><div class="actions"><label>Buscar<input id="search" type="search"></label><button id="backup">Exportar CSV</button></div><p id="status" role="status"></p><div class="scroll"><table><thead><tr><th>Tarea</th><th>Fecha límite</th><th>Estado</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><details><summary>Copias de seguridad</summary><p>Guarda una copia JSON para trasladar tus registros a un navegador vacío.</p><div class="actions"><button class="secondary" id="save-copy">Descargar copia JSON</button><label>Restaurar copia JSON<input id="restore" type="file" accept=".json,application/json"></label></div></details></section></main><script>
 const fields = ["tarea","fecha"];
 const states = ["Pendiente","En curso","Finalizada"];
 const dbRequest = indexedDB.open("jacobo-task-management-api-v1", 1);
@@ -13,7 +13,7 @@ function write(action, message){
   if (!database) return reportError();
   const transaction = database.transaction("records", "readwrite");
   action(transaction.objectStore("records"));
-  transaction.oncomplete = () => { if(message) form.reset(); refresh(message); };
+  transaction.oncomplete = () => { if(message) finishEdit(); refresh(message); };
   transaction.onabort = reportError;
 }
 function read(done){
@@ -26,12 +26,29 @@ form.onsubmit = event => {
   event.preventDefault();
   const row = Object.fromEntries(new FormData(form));
   for(const key of fields) { row[key] = row[key].trim(); if(!row[key]) {statusLine.textContent="Completa todos los campos.";return;} }
+  if (editingId !== null) {
+    const tx = database.transaction("records", "readwrite");
+    const store = tx.objectStore("records");
+    const request = store.get(editingId);
+    let saved = false;
+    request.onsuccess = () => {
+      if (request.result) {store.put({...request.result, ...row}); saved = true;}
+    };
+    tx.oncomplete = () => {finishEdit(); refresh(saved ? "Cambios guardados." : "El registro ya fue eliminado.");};
+    tx.onabort = reportError;
+    return;
+  }
   write(store => store.add({...row, state: states[0]}), "Registro guardado.");
 };
 function refresh(message){
   read(records => {
     const body = document.querySelector("#rows");
     body.replaceChildren();
+    document.querySelector("#counts").replaceChildren(...states.map(state => {
+      const item = document.createElement("span");
+      item.textContent = state + " · " + records.filter(row => row.state === state).length;
+      return item;
+    }));
     const term = document.querySelector("#search").value.trim().toLowerCase();
     const shown = records.reverse().filter(row => fields.some(key => row[key].toLowerCase().includes(term)));
     statusLine.textContent = (message ? message+" " : "") + shown.length+" registros.";
@@ -46,7 +63,12 @@ function refresh(message){
       const remove=document.createElement("button");
       remove.textContent="Eliminar";
       remove.onclick=()=>{if(confirm("¿Eliminar este registro?"))write(store=>store.delete(row.id));};
-      tr.insertCell().append(remove);
+      const actions = tr.insertCell();
+      actions.className = "row-actions";
+      const edit = document.createElement("button");
+      edit.textContent = "Editar";
+      edit.onclick = () => editRecord(row);
+      actions.append(edit, remove);
     }
   });
 }
@@ -58,4 +80,67 @@ document.querySelector("#backup").onclick=()=>read(records=>{
   const url=URL.createObjectURL(new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"}));
   const link=document.createElement("a");link.href=url;link.download="task-management-api.csv";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
+let editingId = null;
+const cancel = document.querySelector("#cancel");
+function finishEdit() {
+  editingId = null;
+  form.reset();
+  cancel.hidden = true;
+  form.querySelector("button").textContent = "Guardar";
+}
+cancel.onclick = finishEdit;
+function editRecord(row) {
+  editingId = row.id;
+  for (const field of fields) form.elements[field].value = row[field];
+  cancel.hidden = false;
+  form.querySelector("button").textContent = "Guardar cambios";
+  form.elements[fields[0]].focus();
+}
+document.querySelector("#save-copy").onclick = () => read(records => {
+  const json = JSON.stringify({app: dbRequest.result.name, version: 1, records}, null, 2);
+  const url = URL.createObjectURL(new Blob([json], {type: "application/json"}));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = dbRequest.result.name + "-copia.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+document.querySelector("#restore").onchange = async event => {
+  const input = event.target;
+  const file = input.files[0];
+  if (!file) return;
+  try {
+    const copy = JSON.parse(await file.text());
+    if (!database || copy.app !== database.name || copy.version !== 1 || !Array.isArray(copy.records))
+      throw Error("Selecciona una copia de esta aplicación.");
+    const ids = new Set();
+    const rows = copy.records.map(item => {
+      if (!item || !Number.isSafeInteger(item.id) || item.id < 1 || ids.has(item.id) || !states.includes(item.state))
+        throw Error("La copia contiene registros inválidos.");
+      const row = {id: item.id, state: item.state};
+      ids.add(row.id);
+      for (const key of fields) {
+        if (typeof item[key] !== "string" || !item[key].trim() || item[key].length > 200)
+          throw Error("Hay campos inválidos en la copia.");
+        row[key] = item[key];
+      }
+      const date = new Date(row.fecha + "T00:00:00Z");
+      if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0,10) !== row.fecha)
+        throw Error("Hay fechas inválidas en la copia.");
+      return row;
+    });
+    const tx = database.transaction("records","readwrite");
+    const store = tx.objectStore("records");
+    const count = store.count();
+    let restored = false;
+    count.onsuccess = () => {
+      if (count.result) {statusLine.textContent = "La restauración requiere un espacio vacío para proteger tus registros."; return;}
+      for (const row of rows) store.add(row);
+      restored = true;
+    };
+    tx.oncomplete = () => { if(restored) refresh("Copia restaurada."); };
+    tx.onabort = reportError;
+  } catch(error) { statusLine.textContent = error.message; }
+  finally {input.value = "";}
+};
 </script></html>
