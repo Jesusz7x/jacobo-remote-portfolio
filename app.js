@@ -24,14 +24,18 @@
     node.innerHTML = filters.map((item, index) => `<button type="button" data-project-filter="${esc(item.id)}" aria-pressed="${index === 0}">${esc(item.label)}</button>`).join("");
   }
 
+  const standaloneRepos = {"qa-lab":"REMOTECAREER-LAB","healthops-intelligence":"healthops-intelligence","stockpilot":"stockpilot","python-office-tools":"python-office-tools","remote-career-lab":"REMOTECAREER-LAB"};
+
   function renderProjects(t) {
     const projects = window.PORTFOLIO.projects || [];
     $("#projects").innerHTML = projects.length ? projects.map((project, index) => {
       const repo = safeUrl(project.repo);
+      const sourceRepo = standaloneRepos[project.slug];
+      const downloadPath = sourceRepo ? `https://github.com/Jesusz7x/${sourceRepo}/archive/refs/heads/main.zip` : `downloads/${encodeURIComponent(project.slug)}.zip`;
       const casePath = /^projects\/[a-z0-9-]+\/?$/.test(project.href || "") ? project.href : "";
       const demoPath = /^demo\/[a-z0-9-]+\/?$/.test(project.demo || "") ? project.demo : "";
       const caseLink = esc(casePath), demoLink = esc(demoPath);
-      return `<article class="project-card${index === 0 ? " project-featured" : ""}" data-project-card data-category="${esc(project.category)}" data-reveal><a class="project-visual-link" href="${caseLink}" aria-label="${esc(t.openCase)}: ${esc(project.name)}"><img class="project-visual-image" src="assets/project-art/${esc(project.slug)}.svg" alt="" width="900" height="480" loading="lazy" decoding="async"><span class="project-visual-index">${esc(project.number)} · ${esc(project.visual)}</span><span class="project-open" aria-hidden="true">↗</span></a><div class="project-content"><div class="project-top"><span>${esc(project.tag)}</span><span class="project-icon" aria-hidden="true">↗</span></div><p class="project-tag">${esc(project.category)}</p><h3><a href="${caseLink}">${esc(project.name)}</a></h3><p class="project-description">${esc(project.description[lang])}</p><div class="project-bottom"><span>${esc(project.status[lang])}</span></div><div class="project-links"><a href="${demoLink}">${t.liveLink} <span aria-hidden="true">↗</span></a>${repo ? external(repo, t.repoLink) : ""}<a href="${caseLink}">${t.workLink} <span aria-hidden="true">↗</span></a></div></div></article>`;
+      return `<article class="project-card${index === 0 ? " project-featured" : ""}" data-project-card data-category="${esc(project.category)}" data-reveal><a class="project-visual-link" href="${caseLink}" aria-label="${esc(t.openCase)}: ${esc(project.name)}"><img class="project-visual-image" src="assets/project-art/${esc(project.slug)}.svg" alt="" width="900" height="480" loading="lazy" decoding="async"><span class="project-visual-index">${esc(project.number)} · ${esc(project.visual)}</span><span class="project-open" aria-hidden="true">↗</span></a><div class="project-content"><div class="project-top"><span>${esc(project.tag)}</span><span class="project-icon" aria-hidden="true">↗</span></div><p class="project-tag">${esc(project.category)}</p><h3><a href="${caseLink}">${esc(project.name)}</a></h3><p class="project-description">${esc(project.description[lang])}</p><div class="project-bottom"><span>${esc(project.status[lang])}</span></div><div class="project-links"><a href="${esc(downloadPath)}">${lang === "es" ? "Descargar proyecto" : "Download project"} ↓</a><a href="${demoLink}">${t.liveLink} <span aria-hidden="true">↗</span></a>${repo ? external(repo, t.repoLink) : ""}<a href="${caseLink}">${t.workLink} <span aria-hidden="true">↗</span></a></div></div></article>`;
     }).join("") : `<p>${t.noProjects}</p>`;
     renderProjectFilters(t);
   }
