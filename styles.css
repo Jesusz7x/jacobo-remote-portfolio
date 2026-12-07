@@ -95,3 +95,6 @@ footer .back-to-top{position:static;display:inline-flex;width:auto;height:auto;m
 @media (max-width: 760px) {
   .hero { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Project library */
+.work-section .project-grid{gap:clamp(16px,2vw,28px)}.project-card{border-radius:18px;overflow:hidden;background:var(--panel);border:1px solid var(--line)}.project-card .project-content{padding:clamp(18px,3vw,30px)}.project-links{align-items:center}.project-links .launch{order:-1;background:var(--text);color:var(--bg);border-radius:8px;padding:.65rem 1rem;font-weight:650}.project-card h3{letter-spacing:-.035em}.hero-showcase{border-radius:24px}.project-visual-index{border-radius:5px}.project-links a:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
