@@ -61,6 +61,13 @@ async function run(files,other){
   return [[required[0],label],...Array.from(totals,([key,n])=>[key,Number(n.toFixed(4))])];
 }
 function render(){
+  if(mode==="business-sales-dashboard"){
+    const sales=output.slice(1).sort((a,b)=>b[1]-a[1]);
+    document.querySelector("#sales-summary").hidden=!sales.length;
+    const format=n=>new Intl.NumberFormat("es",{maximumFractionDigits:2}).format(n);
+    document.querySelector("#sales-total").textContent="Ingresos totales: "+format(sales.reduce((sum,row)=>sum+row[1],0))+" · Productos: "+sales.length;
+    document.querySelector("#top-products").replaceChildren(...sales.slice(0,5).map(([name,total])=>{const li=document.createElement("li");li.textContent=name+" · "+format(total);return li;}));
+  }
   results.replaceChildren();output.slice(0,101).forEach((row,i)=>{const tr=results.insertRow();for(const value of row){const cell=document.createElement(i?"td":"th");cell.textContent=value;tr.append(cell);}});
 }
 document.querySelector('input[name="source"]').form.onsubmit=async event=>{
