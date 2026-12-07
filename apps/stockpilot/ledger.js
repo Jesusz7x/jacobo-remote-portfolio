@@ -49,3 +49,15 @@ ledgerForm.onsubmit = event => {
   tx.onabort = () => ledgerStatus.textContent = reason;
   tx.oncomplete = () => {ledgerStatus.textContent="Movimiento registrado.";ledgerForm.reset();showLedger();};
 };
+document.querySelector("#export-ledger").onclick=()=>{
+  if(!ledger)return;
+  const query=ledger.transaction("movements").objectStore("movements").getAll();
+  query.onerror=()=>ledgerStatus.textContent="No se pudo leer el historial.";
+  query.onsuccess=()=>{
+    const fields=["sku","movimiento","saldo","fecha","referencia"];
+    const safe=s=>'"'+String(s).replace(/^[=+@\t\r-]/,m=>"'"+m).replaceAll('"','""')+'"';
+    const rows=query.result.map(r=>[safe(r.sku),r.delta,r.after,safe(r.at),safe(r.reference)].join(","));
+    const url=URL.createObjectURL(new Blob(["\uFEFF",fields.join(",")+"\r\n"+rows.join("\r\n")],{type:"text/csv;charset=utf-8"}));
+    const a=document.createElement("a");a.href=url;a.download="stockpilot-movimientos.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+};
