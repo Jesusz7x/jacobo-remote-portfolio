@@ -13,7 +13,7 @@ class StaticRoutesTests(unittest.TestCase):
         for page in (ROOT/'projects').glob('*/index.html'):
             slug=page.parent.name
             self.assertTrue((ROOT/'demo'/slug/'index.html').exists(),slug)
-            self.assertIn(f'../../demo/{slug}/',page.read_text())
+            self.assertIn(f'../../apps/{slug}/',page.read_text())
     def test_no_placeholder_project_actions(self):
         data=(ROOT/'data.js').read_text()
         self.assertNotIn('More project notes',data)

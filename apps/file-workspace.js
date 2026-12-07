@@ -63,10 +63,35 @@ async function run(files,other){
 function render(){
   results.replaceChildren();output.slice(0,101).forEach((row,i)=>{const tr=results.insertRow();for(const value of row){const cell=document.createElement(i?"td":"th");cell.textContent=value;tr.append(cell);}});
 }
-document.querySelector("form").onsubmit=async event=>{
+document.querySelector('input[name="source"]').form.onsubmit=async event=>{
   event.preventDefault();const form=event.currentTarget,button=form.querySelector("button");button.disabled=true;download.disabled=true;output=[];render();statusLine.textContent="Procesando…";
   try{output=await run(Array.from(form.elements.source.files),form.elements.other?.files[0]);render();download.disabled=false;statusLine.textContent=(output.length-1)+" resultados. Vista previa de hasta 100 filas.";}
   catch(error){statusLine.textContent=error.message;}finally{button.disabled=false;}
 };
 download.onclick=()=>{const quote=v=>'"'+String(v).replace(/^[=+@\t\r]/,s=>"'"+s).replace(/^-(?!\d+(?:\.\d+)?$)/,"'-").replaceAll('"','""')+'"';
 const blob=new Blob(["\uFEFF",output.map(row=>row.map(quote).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=mode+"-resultado.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+const historyPanel=document.createElement("section");
+historyPanel.innerHTML='<h2>Informes guardados</h2><p>Guarda el resultado para volver a abrirlo en este navegador.</p><div class="actions"><button type="button" disabled>Guardar resultado</button><label>Informe<select></select></label><button type="button" disabled>Abrir informe</button></div><p role="status"></p>';
+document.querySelector("main footer").before(historyPanel);
+const [saveReport,openReport]=historyPanel.querySelectorAll("button");
+const reportList=historyPanel.querySelector("select"), historyStatus=historyPanel.querySelector('[role="status"]');
+const reportDB=indexedDB.open("project-reports-"+mode,1);
+reportDB.onupgradeneeded=()=>reportDB.result.createObjectStore("reports",{keyPath:"id",autoIncrement:true});
+function listReports(){
+  reportList.replaceChildren();
+  const query=reportDB.result.transaction("reports").objectStore("reports").openCursor(null,"prev");
+  query.onsuccess=()=>{const cursor=query.result;if(cursor){const r=cursor.value;reportList.add(new Option(r.name+" · "+new Date(r.at).toLocaleString("es"),r.id));cursor.continue();}openReport.disabled=!reportList.length;};
+}
+reportDB.onsuccess=()=>{saveReport.disabled=download.disabled;listReports();};
+reportDB.onerror=()=>historyStatus.textContent="Almacenamiento local no disponible.";
+new MutationObserver(()=>{saveReport.disabled=download.disabled||reportDB.readyState!=="done"||!!reportDB.error;}).observe(download,{attributes:true,attributeFilter:["disabled"]});
+saveReport.onclick=()=>{
+  if(!output.length)return;
+  const tx=reportDB.result.transaction("reports","readwrite");
+  tx.objectStore("reports").add({name:document.querySelector('[name="source"]').files[0]?.name||"Informe",at:Date.now(),rows:output});
+  tx.oncomplete=()=>{historyStatus.textContent="Informe guardado.";listReports();};
+  tx.onabort=()=>historyStatus.textContent="No se pudo guardar. Puedes descargar el CSV.";
+};
+openReport.onclick=()=>{
+  const get=reportDB.result.transaction("reports").objectStore("reports").get(Number(reportList.value));
+  get.onsuccess=()=>{if(get.result){output=get.result.rows;render();download.disabled=false;statusLine.textContent=(output.length-1)+" resultados recuperados.";historyStatus.textContent="Informe abierto.";}};};

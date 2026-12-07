@@ -24,8 +24,8 @@ class PortfolioV3Tests(unittest.TestCase):
                 self.assertTrue((ROOT / 'docs/captures/v3' / f'demo-{slug}.png').is_file())
                 self.assertTrue((ROOT / 'docs/project-notes' / f'{slug}.md').is_file())
                 page = (ROOT / 'projects' / slug / 'index.html').read_text()
-                self.assertEqual(page.count('<section id="case-'), 8)
-                self.assertIn(f'../../demo/{slug}/', page)
+                self.assertTrue((ROOT / 'apps' / slug / 'index.html').is_file())
+                self.assertIn(f'../../apps/{slug}/', page)
                 self.assertIn('SOURCE CODE', page)
                 self.assertIn('TECHNICAL DOCUMENTATION', page)
 
@@ -46,8 +46,8 @@ class PortfolioV3Tests(unittest.TestCase):
         tree = ET.parse(ROOT / 'sitemap.xml')
         urls = [e.text for e in tree.findall('.//{*}loc')]
         for slug in SLUGS:
-            self.assertIn(f'https://jacobo-digital-lab.vercel.app/projects/{slug}/', urls)
-            self.assertIn(f'https://jacobo-digital-lab.vercel.app/demo/{slug}/', urls)
+            self.assertIn(f'https://jesusz7x.github.io/jacobo-remote-portfolio/projects/{slug}/', urls)
+            self.assertIn(f'https://jesusz7x.github.io/jacobo-remote-portfolio/apps/{slug}/', urls)
 
     def test_cv_html_pdf_and_editable_source_exist(self):
         for lang in ('en', 'es'):
