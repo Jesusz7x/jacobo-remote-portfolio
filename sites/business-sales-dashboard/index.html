@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Carga un CSV de ventas, calcula ingresos por producto y guarda informes para consultarlos o exportarlos.">
+  <title>Sales Desk · Ventas e ingresos por producto</title>
+  <link rel="canonical" href="https://jesusz7x.github.io/jacobo-remote-portfolio/sites/business-sales-dashboard/">
+  <link rel="icon" href="../../apps/business-sales-dashboard/icon-192.png">
+  <link rel="stylesheet" href="../product.css">
+</head>
+<body class="sales">
+  <header>
+    <a class="brand" href="./">Sales Desk</a>
+    <nav aria-label="Producto">
+      <a href="#workflow">Flujo de trabajo</a>
+      <a href="#sample">Datos de ejemplo</a>
+      <a href="#architecture">Tecnología</a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero">
+      <div>
+        <h1>Ventas e ingresos por producto</h1>
+        <p>Carga un CSV de ventas, calcula ingresos por producto y guarda informes para consultarlos o exportarlos.</p>
+        <div class="actions">
+          <a class="button" href="../../apps/business-sales-dashboard/">Abrir aplicación</a>
+          <a href="../../downloads/Sales-Desk-standalone.zip" download>Descargar para uso local</a>
+        </div>
+      </div>
+      <figure>
+        <img src="../../assets/product-screens/business-sales-dashboard.webp" width="1200" height="900" alt="Interfaz de Sales Desk con datos de ejemplo procesados">
+        <figcaption>Captura de Sales Desk con datos ficticios.</figcaption>
+      </figure>
+    </section>
+    <section id="workflow">
+      <h2>Flujo de trabajo</h2>
+      <ol class="workflow" role="list">
+          <li><h3>Importa ventas</h3><p>Carga un CSV con producto, cantidad y precio en una misma moneda.</p></li>
+          <li><h3>Revisa los ingresos</h3><p>Compara el total y la contribución de los productos con mayores ingresos.</p></li>
+          <li><h3>Conserva el informe</h3><p>Guarda el resultado en el navegador o expórtalo como CSV.</p></li>
+      </ol>
+    </section>
+    <section id="sample">
+      <h2>Datos de ejemplo</h2>
+      <p>Descarga ventas.csv, ábrelo en Sales Desk y pulsa «Procesar» para ver ingresos por producto con datos ficticios.</p>
+      <div class="actions">
+          <a href="ventas.csv" download>Descargar ventas.csv</a>
+      </div>
+    </section>
+    <section id="architecture">
+      <h2>Tecnología</h2>
+      <p>Desarrollé la aplicación web con JavaScript e IndexedDB. El navegador procesa los archivos y guarda los datos de trabajo en el dispositivo.</p>
+      <p>El repositorio incluye un <a href="https://github.com/Jesusz7x/jacobo-remote-portfolio/blob/main/tools/sales_report.py">generador de informes en Python</a> para procesar ventas desde la terminal.</p>
+      <p>Para equipos, el <a href="../../downloads/Panel-Empresa.zip" download>servidor privado en Django y SQLite</a> ofrece cuentas, permisos y aprobaciones. Requiere instalación propia.</p>
+      <a href="../../apps/business-sales-dashboard/guia.html">Consultar la guía de uso y almacenamiento</a>
+    </section>
+  </main>
+  <footer>
+    <a href="../../">Portafolio de Jacobo Castillo</a>
+    <a href="mailto:jacobodejesuscastillopacheco@gmail.com?subject=Sales%20Desk">Contacto</a>
+  </footer>
+</body>
+</html>

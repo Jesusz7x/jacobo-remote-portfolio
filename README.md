@@ -4,7 +4,7 @@ Bilingual static portfolio and project demo catalog for Jacobo de Jesús Castill
 
 ## Portfolio and source repositories
 
-[Open the portfolio](https://jacobo-digital-lab-jesusz7x.vercel.app/) for technical case studies and interactive demos.
+[Open the portfolio](https://jesusz7x.github.io/jacobo-remote-portfolio/) for technical case studies and interactive demos.
 
 | Repository | What to find there |
 | --- | --- |
@@ -19,15 +19,28 @@ Bilingual static portfolio and project demo catalog for Jacobo de Jesús Castill
 
 ## Project routes
 
-Each card opens a technical case study at `/projects/<slug>/` and an interactive browser demo at `/demo/<slug>/`. The demos use fictional local data. CLI and API ports are labeled as browser adaptations; the original Task API remains local-only. See `docs/PROJECT_CATALOG.md`, `docs/PROJECT_DEMOS.md`, and `docs/ARCHITECTURE.md`.
+The portfolio links to standalone product websites and workspaces:
 
-## Deploy
+| Product | Website | Application |
+| --- | --- | --- |
+| StockPilot | [Product website](sites/stockpilot/) | [Inventory ledger](apps/stockpilot/) |
+| Sales Desk | [Product website](sites/business-sales-dashboard/) | [Sales analysis](apps/business-sales-dashboard/) |
+| Data Office | [Product website](sites/python-office-tools/) | [Data reconciliation](apps/python-office-tools/) |
 
-Static root project for Vercel; Preview on PR and Production on `main` through `.github/workflows/vercel.yml`. GitHub Pages remains a mirror workflow. No Supabase database is configured because current demos need no shared persistence. See `docs/VERCEL_SETUP.md` and `docs/SUPABASE_SETUP.md`.
+Each product website includes an actual application screenshot and fictional CSV samples. Browser workspaces use JavaScript and IndexedDB for local data. The optional Python/Django server with SQLite is documented in [team-server](team-server/README.md). Case studies and earlier demos remain available under `projects/` and `demo/`.
 
-## Quality
+## Build and run the static site with Docker
 
-Portfolio/unit/browser results and deployment URLs are recorded in `docs/FINAL_QA_REPORT.md` and `docs/DEPLOYMENT_REPORT.md`. Screenshots: `docs/captures/v3/`. Do not infer demo functionality from HTTP 200 alone.
+```sh
+docker build -t jacobo-portfolio .
+docker run --rm -p 127.0.0.1:3000:80 jacobo-portfolio
+```
+
+Open `http://localhost:3000/`. The image serves the public static site and its downloadable packages.
+
+## Deploy and test
+
+GitHub Actions runs `bash tools/check-portfolio.sh` on Linux before it packages and deploys the site to GitHub Pages. The check runs the Python tests, dashboard tests and JavaScript syntax checks. Vercel has a separate workflow that requires its own project credentials.
 
 ## CV
 

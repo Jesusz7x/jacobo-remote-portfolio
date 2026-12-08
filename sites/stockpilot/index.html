@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Registra entradas y salidas, consulta el saldo de cada SKU y exporta un historial con fechas y referencias.">
+  <title>StockPilot · Inventario con historial por SKU</title>
+  <link rel="canonical" href="https://jesusz7x.github.io/jacobo-remote-portfolio/sites/stockpilot/">
+  <link rel="icon" href="../../apps/stockpilot/icon-192.png">
+  <link rel="stylesheet" href="../product.css">
+</head>
+<body class="stock">
+  <header>
+    <a class="brand" href="./">StockPilot</a>
+    <nav aria-label="Producto">
+      <a href="#workflow">Flujo de trabajo</a>
+      <a href="#sample">Datos de ejemplo</a>
+      <a href="#architecture">Tecnología</a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero">
+      <div>
+        <h1>Inventario con historial por SKU</h1>
+        <p>Registra entradas y salidas, consulta el saldo de cada SKU y exporta un historial con fechas y referencias.</p>
+        <div class="actions">
+          <a class="button" href="../../apps/stockpilot/">Abrir aplicación</a>
+          <a href="../../downloads/StockPilot-standalone.zip" download>Descargar para uso local</a>
+        </div>
+      </div>
+      <figure>
+        <img src="../../assets/product-screens/stockpilot.webp" width="1200" height="900" alt="Interfaz de StockPilot con datos de ejemplo procesados">
+        <figcaption>Captura de StockPilot con datos ficticios.</figcaption>
+      </figure>
+    </section>
+    <section id="workflow">
+      <h2>Flujo de trabajo</h2>
+      <ol class="workflow" role="list">
+          <li><h3>Recibe mercancía</h3><p>Registra las unidades recibidas con su SKU y la referencia de compra.</p></li>
+          <li><h3>Registra salidas</h3><p>Descuenta unidades con la referencia del pedido. La aplicación valida el saldo antes de guardar.</p></li>
+          <li><h3>Revisa el historial</h3><p>Consulta existencias y exporta todos los movimientos como CSV.</p></li>
+      </ol>
+    </section>
+    <section id="sample">
+      <h2>Datos de ejemplo</h2>
+      <p>Descarga el ejemplo y cárgalo en «Analizar un archivo externo» para calcular existencias. Puedes practicar el registro manual en el libro de movimientos.</p>
+      <div class="actions">
+          <a href="movimientos.csv" download>Descargar movimientos.csv</a>
+      </div>
+    </section>
+    <section id="architecture">
+      <h2>Tecnología</h2>
+      <p>Desarrollé la aplicación web con JavaScript e IndexedDB. El navegador procesa los archivos y guarda los datos de trabajo en el dispositivo.</p>
+      <p>También publiqué una <a href="https://github.com/Jesusz7x/stockpilot">CLI independiente en Python y SQLite</a> para registrar inventario local desde la terminal.</p>
+      <p>Para equipos, el <a href="../../downloads/Panel-Empresa.zip" download>servidor privado en Django y SQLite</a> ofrece cuentas, permisos y aprobaciones. Requiere instalación propia.</p>
+      <a href="../../apps/stockpilot/guia.html">Consultar la guía de uso y almacenamiento</a>
+    </section>
+  </main>
+  <footer>
+    <a href="../../">Portafolio de Jacobo Castillo</a>
+    <a href="mailto:jacobodejesuscastillopacheco@gmail.com?subject=StockPilot">Contacto</a>
+  </footer>
+</body>
+</html>

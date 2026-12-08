@@ -1,0 +1,40 @@
+:root {
+  color-scheme: light;
+  --paper: #f7f8f4;
+  --text: #142922;
+  --muted: #465650;
+  --line: #c8d2ca;
+  --accent: #235b43;
+  font: 1rem/1.6 system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--text); }
+body.sales { --accent: #24527a; --paper: #f3f7fb; --line: #c7d4e0; }
+body.data { --accent: #674474; --paper: #faf6fb; --line: #d8cbe1; }
+a { color: inherit; text-underline-offset: .24em; }
+a:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+header, main, footer { width: min(1160px, 92%); margin: auto; }
+header, footer, nav, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1.5rem; }
+header, footer { justify-content: space-between; padding: 1.2rem 0; }
+header { border-bottom: 1px solid var(--line); }
+footer { border-top: 1px solid var(--line); }
+.brand { font-weight: 750; color: var(--accent); text-decoration: none; }
+.hero { display: grid; grid-template-columns: 1fr 1.12fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; padding: clamp(3rem, 8vw, 7rem) 0; }
+h1, h2, h3 { line-height: 1.08; margin: 0; }
+h1, h2 { font-family: Georgia, serif; font-weight: 400; letter-spacing: -.04em; }
+h1 { font-size: clamp(2.75rem, 5.3vw, 5.2rem); max-width: 15ch; }
+h2 { font-size: clamp(2rem, 4vw, 3.15rem); }
+h3 { font-size: 1.1rem; }
+p { color: var(--muted); }
+.hero p { font-size: 1.14rem; max-width: 45ch; }
+.button { display: inline-flex; min-height: 44px; align-items: center; padding: .65rem 1rem; background: var(--accent); color: white; border-radius: .45rem; font-weight: 700; text-decoration: none; }
+figure { margin: 0; }
+figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: .75rem; box-shadow: 0 14px 40px #102a1620; }
+figcaption { color: var(--muted); margin-top: .7rem; font-size: .9rem; }
+section:not(.hero) { border-top: 1px solid var(--line); padding: 2.5rem 0; }
+.workflow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+.workflow li { background: #fff; border: 1px solid var(--line); border-radius: .65rem; padding: 1.15rem; }
+.workflow p { margin-bottom: 0; }
+#architecture p { max-width: 73ch; }
+@media (max-width: 780px) { .hero { grid-template-columns: 1fr; } }
+@media (max-width: 540px) { .workflow { grid-template-columns: 1fr; } }

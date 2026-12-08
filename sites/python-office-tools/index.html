@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compara versiones de un catálogo, revisa diferencias por registro y exporta los resultados antes de entregar tus datos.">
+  <title>Data Office · Conciliación y calidad de datos</title>
+  <link rel="canonical" href="https://jesusz7x.github.io/jacobo-remote-portfolio/sites/python-office-tools/">
+  <link rel="icon" href="../../apps/python-office-tools/icon-192.png">
+  <link rel="stylesheet" href="../product.css">
+</head>
+<body class="data">
+  <header>
+    <a class="brand" href="./">Data Office</a>
+    <nav aria-label="Producto">
+      <a href="#workflow">Flujo de trabajo</a>
+      <a href="#sample">Datos de ejemplo</a>
+      <a href="#architecture">Tecnología</a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero">
+      <div>
+        <h1>Conciliación y calidad de datos</h1>
+        <p>Compara versiones de un catálogo, revisa diferencias por registro y exporta los resultados antes de entregar tus datos.</p>
+        <div class="actions">
+          <a class="button" href="../../apps/python-office-tools/">Abrir aplicación</a>
+          <a href="../../downloads/Data-Office-standalone.zip" download>Descargar para uso local</a>
+        </div>
+      </div>
+      <figure>
+        <img src="../../assets/product-screens/python-office-tools.webp" width="1200" height="900" alt="Interfaz de Data Office con datos de ejemplo procesados">
+        <figcaption>Captura de Data Office con datos ficticios.</figcaption>
+      </figure>
+    </section>
+    <section id="workflow">
+      <h2>Flujo de trabajo</h2>
+      <ol class="workflow" role="list">
+          <li><h3>Prepara los archivos</h3><p>Carga dos CSV con claves únicas en la primera columna.</p></li>
+          <li><h3>Compara registros</h3><p>Identifica altas, bajas y cambios. Usa las herramientas de limpieza y auditoría cuando necesites revisar un archivo.</p></li>
+          <li><h3>Exporta las diferencias</h3><p>Guarda el informe en el navegador o descarga el CSV para revisarlo con tu equipo.</p></li>
+      </ol>
+    </section>
+    <section id="sample">
+      <h2>Datos de ejemplo</h2>
+      <p>Descarga ambos catálogos y compáralos. El ejemplo contiene un cambio de precio, una baja y un alta.</p>
+      <div class="actions">
+          <a href="catalogo-anterior.csv" download>Descargar catálogo anterior</a>
+          <a href="catalogo-actual.csv" download>Descargar catálogo actual</a>
+      </div>
+    </section>
+    <section id="architecture">
+      <h2>Tecnología</h2>
+      <p>Desarrollé la aplicación web con JavaScript e IndexedDB. El navegador procesa los archivos y guarda los datos de trabajo en el dispositivo.</p>
+      <p>También publiqué <a href="https://github.com/Jesusz7x/python-office-tools">utilidades en Python</a> para automatizar tareas de calidad de datos desde la terminal.</p>
+      <p>Para equipos, el <a href="../../downloads/Panel-Empresa.zip" download>servidor privado en Django y SQLite</a> ofrece cuentas, permisos y aprobaciones. Requiere instalación propia.</p>
+      <a href="../../apps/python-office-tools/guia.html">Consultar la guía de uso y almacenamiento</a>
+    </section>
+  </main>
+  <footer>
+    <a href="../../">Portafolio de Jacobo Castillo</a>
+    <a href="mailto:jacobodejesuscastillopacheco@gmail.com?subject=Data%20Office">Contacto</a>
+  </footer>
+</body>
+</html>
