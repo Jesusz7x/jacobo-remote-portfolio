@@ -1,0 +1,4 @@
+{% extends "admin/change_list.html" %}
+{% block object-tools-items %}
+{% if perms.operations.add_inventorymovement %}<li><a href="{% url 'stock-movement' %}">Registrar movimiento</a></li>{% endif %}
+{% endblock %}

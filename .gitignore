@@ -10,3 +10,7 @@ node_modules/
 .env.*
 .env*
 !.env.example
+
+team-server/*.sqlite3
+team-server/*.dump
+team-server/archivos-privados/

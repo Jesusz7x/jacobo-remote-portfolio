@@ -16,3 +16,28 @@ STATIC_URL = "/static/"
 STATIC_ROOT = ROOT / "staticfiles"
 SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = os.getenv("TEAM_HTTPS") == "1"
 AUTH_PASSWORD_VALIDATORS = [{"NAME":"django.contrib.auth.password_validation."+name} for name in ["MinimumLengthValidator","CommonPasswordValidator","UserAttributeSimilarityValidator","NumericPasswordValidator"]]
+
+if os.environ.get("POSTGRES_HOST"):
+    DATABASES["default"] = {
+        "ENGINE": "django.db.backends.postgresql",
+        "HOST": os.environ["POSTGRES_HOST"],
+        "PORT": os.getenv("POSTGRES_PORT", "5432"),
+        "NAME": os.environ["POSTGRES_DB"],
+        "USER": os.environ["POSTGRES_USER"],
+        "PASSWORD": os.environ["POSTGRES_PASSWORD"],
+    }
+
+MEDIA_ROOT = Path(os.environ.get("TEAM_MEDIA_ROOT", ROOT / "archivos-privados"))
+if os.environ.get("TEAM_S3_BUCKET"):
+    STORAGES = {
+        "default": {
+            "BACKEND": "storages.backends.s3.S3Storage",
+            "OPTIONS": {"bucket_name": os.environ["TEAM_S3_BUCKET"],
+                        "endpoint_url": os.getenv("TEAM_S3_ENDPOINT"),
+                        "default_acl": None, "querystring_auth": True},
+        },
+        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    }
+
+if os.getenv("TEAM_STATIC_MIDDLEWARE") == "1":
+    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")

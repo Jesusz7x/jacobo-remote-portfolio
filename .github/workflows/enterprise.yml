@@ -1,0 +1,31 @@
+name: Verify enterprise services
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: team-server
+    env:
+      TEAM_SECRET: ephemeral-ci-key-for-integration-tests
+      POSTGRES_PASSWORD: ephemeral-integration-database
+      COMPOSE_FILE: compose.yaml:compose.services.yaml
+    steps:
+      - uses: actions/checkout@v6
+      - name: Start services
+        run: docker compose up -d --build
+      - name: Check roles, reports, transactions and database connectivity
+        run: |
+          docker compose exec -T web python manage.py test operations
+          docker compose exec -T web python manage.py makemigrations --check --dry-run
+          curl --fail --retry 12 --retry-all-errors --retry-delay 2 http://127.0.0.1:58080/login/ --output /dev/null
+          docker compose exec -T web python -c "import json,urllib.request; assert json.load(urllib.request.urlopen('http://stock-reports:8080/alerts?threshold=5'))['rows'] == []"
+      - name: Validate TypeScript and generated applications
+        working-directory: enterprise-ui
+        run: |
+          npm ci
+          npm run build
+          git diff --exit-code -- ../apps

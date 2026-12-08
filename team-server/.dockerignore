@@ -1,0 +1,7 @@
+.env*
+*.dump
+*.sqlite3
+archivos-privados/
+.venv/
+**/__pycache__/
+staticfiles/

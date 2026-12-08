@@ -1,0 +1,7 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<h1>Registrar movimiento</h1>
+<p>Para una recepción, indica el almacén de llegada. Para una salida, indica el de origen. Para un traslado, completa ambos.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>Registrar movimiento</button></form>
+<p><a href="{% url 'admin:operations_inventorymovement_changelist' %}">Historial de movimientos</a></p>
+{% endblock %}

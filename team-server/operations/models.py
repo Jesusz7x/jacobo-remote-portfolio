@@ -40,3 +40,60 @@ class DataReview(Request):
         verbose_name = "Data Office · revisión de calidad"
         verbose_name_plural = "Data Office · revisiones de calidad"
         permissions = [("review_datareview","Decidir revisiones de calidad")]
+
+
+class InventoryBalance(models.Model):
+    warehouse = models.CharField("almacén", max_length=80)
+    sku = models.CharField("SKU", max_length=100)
+    quantity = models.PositiveBigIntegerField("existencias", default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["warehouse", "sku"], name="unique_warehouse_sku")
+        ]
+        verbose_name_plural = "StockPilot · existencias"
+
+
+class InventoryMovement(models.Model):
+    reference = models.CharField("referencia única", max_length=100, unique=True)
+    sku = models.CharField("SKU", max_length=100)
+    source = models.CharField("almacén de salida", max_length=80, blank=True)
+    destination = models.CharField("almacén de llegada", max_length=80, blank=True)
+    units = models.PositiveIntegerField("unidades", validators=[MinValueValidator(1)])
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name_plural = "StockPilot · movimientos"
+
+
+class FileComparison(models.Model):
+    previous = models.FileField("catálogo anterior", upload_to="comparaciones/%Y/%m/")
+    current = models.FileField("catálogo actual", upload_to="comparaciones/%Y/%m/")
+    result = models.FileField("resultado", upload_to="resultados/%Y/%m/", blank=True)
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created = models.DateTimeField(auto_now_add=True)
+    status = models.CharField("estado", max_length=16, default="pendiente")
+    error = models.TextField("detalle", blank=True)
+
+    reviewer = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.PROTECT, related_name="+")
+    approved_at = models.DateTimeField(null=True)
+
+    class Meta:
+        permissions = [("approve_filecomparison", "Autorizar exportación de diferencias")]
+        verbose_name_plural = "Data Office · comparaciones de archivos"
+
+
+class Sale(models.Model):
+    batch = models.CharField("lote", max_length=100)
+    line = models.PositiveIntegerField("fila")
+    date = models.DateField("fecha")
+    branch = models.CharField("sucursal", max_length=160)
+    product = models.CharField("producto", max_length=200)
+    units = models.PositiveIntegerField("cantidad")
+    price = models.DecimalField("precio", max_digits=16, decimal_places=2)
+    currency = models.CharField("moneda", max_length=3)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["batch", "line"], name="unique_sale_line")]
+        verbose_name_plural = "Sales Desk · ventas importadas"

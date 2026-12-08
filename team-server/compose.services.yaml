@@ -1,0 +1,47 @@
+x-panel: &panel
+  build: .
+  restart: unless-stopped
+  environment:
+    TEAM_SECRET: ${TEAM_SECRET:?Configura TEAM_SECRET}
+    TEAM_HOSTS: ${TEAM_HOSTS:-localhost,127.0.0.1}
+    TEAM_HTTPS: ${TEAM_HTTPS:-0}
+    POSTGRES_HOST: database
+    POSTGRES_DB: equipo
+    POSTGRES_USER: equipo
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Configura POSTGRES_PASSWORD}
+    TEAM_MEDIA_ROOT: /var/lib/panel/files
+    TEAM_REDIS_URL: redis://queue:6379/0
+    TEAM_STOCK_REPORTS: http://stock-reports:8080
+  volumes:
+    - files:/var/lib/panel/files
+services:
+  initialize:
+    <<: *panel
+    restart: "no"
+    command: ["sh", "-ec", "python manage.py migrate && python roles.py"]
+    depends_on:
+      database:
+        condition: service_healthy
+  web:
+    <<: *panel
+    ports:
+      - "127.0.0.1:58080:8080"
+    depends_on:
+      initialize:
+        condition: service_completed_successfully
+  worker:
+    <<: *panel
+    command: ["python", "manage.py", "process_comparisons"]
+    depends_on:
+      initialize:
+        condition: service_completed_successfully
+  stock-reports:
+    build: ./stock-api
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Configura POSTGRES_PASSWORD}
+  queue:
+    image: redis:7-alpine
+    restart: unless-stopped
+volumes:
+  files:
