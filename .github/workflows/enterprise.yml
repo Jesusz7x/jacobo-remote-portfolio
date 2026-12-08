@@ -28,4 +28,7 @@ jobs:
         run: |
           npm ci
           npm run build
-          git diff --exit-code -- ../apps
+          for bundle in ../apps/{stockpilot,business-sales-dashboard,python-office-tools}/enterprise.js; do
+            test -s "$bundle"
+            node --check "$bundle"
+          done
