@@ -9,3 +9,5 @@ COPY demo/ ./demo/
 COPY downloads/ ./downloads/
 COPY projects/ ./projects/
 COPY sites/ ./sites/
+
+RUN chmod -R a+rX /usr/share/nginx/html
