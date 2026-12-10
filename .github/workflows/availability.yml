@@ -1,0 +1,20 @@
+name: Monitor company panel
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  login:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check login form and protected inventory route
+        shell: bash
+        run: |
+          origin=https://panel-production-a2f51c0e.up.railway.app
+          curl --fail --silent --show-error --retry 2 --max-time 20 "$origin/login/" -o "$RUNNER_TEMP/login.html"
+          grep -q 'name="username"' "$RUNNER_TEMP/login.html"
+          location=$(curl -sS --max-time 20 -o /dev/null -w '%{redirect_url}' "$origin/operations/inventorybalance/")
+          [[ "$location" == "$origin/login/?next="* ]]

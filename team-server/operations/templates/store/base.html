@@ -1,0 +1,10 @@
+{% load static %}<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>{% block title %}Tienda digital{% endblock %} · StockPilot</title>
+<link rel="stylesheet" href="{% static 'operations/store.css' %}"></head>
+<body><header><div class="wrap bar"><a class="brand" href="{% url 'store-home' %}">StockPilot</a>
+<nav aria-label="Tienda"><a href="{% url 'store-home' %}">Catálogo</a><a href="{% url 'store-cart' %}">Carrito</a>
+<a href="{% url 'store-dashboard' %}">Administración</a></nav></div></header>
+<main class="wrap">{% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+{% block content %}{% endblock %}</main>
+<footer class="wrap"><strong>StockPilot</strong><a href="https://jesusz7x.github.io/jacobo-remote-portfolio/sites/stockpilot/">Sobre el producto</a></footer></body></html>

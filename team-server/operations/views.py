@@ -94,3 +94,16 @@ def low_inventory(request):
     balances = list(InventoryBalance.objects.filter(quantity__lte=threshold)
                     .order_by("quantity", "warehouse", "sku").values("warehouse", "sku", "quantity")[:501])
     return JsonResponse({"rows": balances[:500], "truncated": len(balances) > 500})
+
+
+@permission_required("operations.view_product", raise_exception=True)
+def product_photo(request, pk):
+    from django.http import FileResponse, Http404
+    from django.shortcuts import get_object_or_404
+    from .models import Product
+    product = get_object_or_404(Product, pk=pk)
+    if not product.photo:
+        raise Http404
+    response = FileResponse(product.photo.open("rb"), content_type="image/webp")
+    response["Cache-Control"] = "private, no-store"
+    return response

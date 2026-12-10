@@ -112,3 +112,5 @@ class SaleAdmin(LedgerAdmin):
     list_display = ("date", "branch", "product", "units", "price", "currency", "batch")
     list_filter = ("date", "branch", "currency")
     search_fields = ("product", "batch")
+
+from . import catalog  # Register the StockPilot catalog.

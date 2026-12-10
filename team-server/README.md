@@ -55,3 +55,13 @@ Sales Desk importa un CSV de ventas en el servidor con `python manage.py import_
 El panel ofrece alertas de existencias en GET /api/stock/alerts/?threshold=5 para cuentas con permiso de consulta. En Compose, el servicio interno ASP.NET Core consulta PostgreSQL y devuelve hasta 500 saldos ordenados. Para una instalación individual sin el servicio, el panel consulta la misma base directamente.
 
 Supervisión puede descargar diferencias para revisarlas y autorizar la exportación desde las acciones del historial. La autorización requiere una persona distinta del solicitante y registra la fecha y el responsable. Después, las cuentas con permiso de consulta pueden descargar el resultado.
+
+## Copia portable de los datos de empresa
+
+Ejecuta `python manage.py backup_team /ruta/privada/copia.zip` con un nombre nuevo en cada ejecución. La copia contiene usuarios, hashes de contraseñas, permisos asignados, expedientes y archivos privados. Guárdala en almacenamiento privado cifrado fuera del servidor. Para recuperar una instalación, usa la misma versión del panel, ejecuta `migrate` sobre una base nueva y configura un MEDIA_ROOT local vacío. Ejecuta `python manage.py restore_team /ruta/privada/copia.zip` antes de crear usuarios o grupos. La restauración verifica el SHA-256 de cada archivo. Las sesiones caducan al cambiar de instalación.
+
+Para copias diarias, ejecuta `python manage.py daily_backup` en un proceso supervisado. Usa un bucket privado dedicado y configura BACKUP_ENDPOINT, BACKUP_REGION, BACKUP_BUCKET, BACKUP_KEY y BACKUP_SECRET mediante el gestor de secretos. Se guarda una copia por día UTC en panel/daily/ y se conservan siete días. Para una ejecución inmediata usa --once. Una recuperación completa requiere las credenciales del servicio y la configuración de despliegue por separado.
+
+## Tienda digital StockPilot
+
+La tienda pública está en /tienda/ y el panel comercial en /stock/administracion/. Operación administra fichas, fotos, precios y archivos digitales. Solo los productos activos y publicados aparecen en el catálogo público. El pedido conserva el precio y el archivo de entrega de la fecha de compra. Supervisión confirma pagos externos o cancela pedidos pendientes desde el listado administrativo. Los pedidos gratuitos habilitan inmediatamente su descarga. El enlace privado del pedido da acceso al recibo y a las descargas habilitadas. La tienda no solicita números de tarjeta. El comando opcional seed_store recibe una carpeta con downloads/ y assets/product-screens/ del portafolio para distribuir sus tres paquetes gratuitos.

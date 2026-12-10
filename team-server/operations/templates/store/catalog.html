@@ -1,0 +1,13 @@
+{% extends "store/base.html" %}
+{% block content %}
+<section class="intro"><p>StockPilot · Tienda digital</p><h1>Catálogo de productos</h1>
+<form role="search" method="get"><label for="q">Buscar por nombre</label><div class="search"><input id="q" name="q" value="{{ query }}" maxlength="180" type="search"><button>Buscar</button></div></form></section>
+<div class="grid">{% for item in page %}<article>
+{% if item.photo %}<img class="cover" src="{% url 'store-photo' item.pk %}" alt="{{ item.name }}" loading="lazy">{% endif %}
+<div class="card">{% if item.category %}<small>{{ item.category }}</small>{% endif %}
+<h2>{{ item.name }}</h2><p>{{ item.description|linebreaksbr }}</p>
+<form method="post" action="{% url 'store-update' item.pk %}" class="buy">{% csrf_token %}
+<strong>{{ item.price }} {{ item.currency }}</strong><button>Añadir al carrito</button></form></div></article>
+{% empty %}<p>{% if query %}No se encontraron productos con ese nombre.{% else %}Todavía no hay productos publicados.{% endif %}</p>{% endfor %}</div>
+{% if page.has_other_pages %}<nav aria-label="Páginas">{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}&amp;q={{ query|urlencode }}">Anterior</a>{% endif %} {{ page.number }} / {{ page.paginator.num_pages }} {% if page.has_next %}<a href="?page={{ page.next_page_number }}&amp;q={{ query|urlencode }}">Siguiente</a>{% endif %}</nav>{% endif %}
+{% endblock %}

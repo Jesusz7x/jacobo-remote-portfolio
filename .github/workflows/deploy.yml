@@ -29,6 +29,15 @@ jobs:
           node-version: '24'
       - name: Verify portfolio and product code
         run: bash tools/check-portfolio.sh
+      - name: Exercise product workflows in Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" playwright@1.56.1
+          "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install --with-deps chromium
+          python -m http.server 3817 --bind 127.0.0.1 >/dev/null 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3817/ -o /dev/null
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" node tests/browser/products.cjs
       - uses: actions/configure-pages@v5
       - id: bundle
         run: echo "name=github-pages-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"

@@ -1,0 +1,12 @@
+{% extends "store/base.html" %}{% block title %}Administración de ventas{% endblock %}
+{% block content %}<h1>Administración de ventas</h1><nav aria-label="Gestionar tienda">
+{% if perms.operations.add_product %}<a class="button" href="{% url 'admin:operations_product_add' %}">Añadir producto</a>{% endif %}
+{% if perms.operations.view_product %}<a href="{% url 'admin:operations_product_changelist' %}">Gestionar catálogo</a>{% endif %}
+<a href="{% url 'admin:operations_storeorder_changelist' %}">Gestionar pedidos</a>
+{% if perms.operations.view_inventorybalance %}<a href="{% url 'admin:operations_inventorybalance_changelist' %}">Existencias</a>{% endif %}</nav>
+<div class="grid"><section class="box"><h2>Catálogo</h2><strong>{{ listed }}</strong> productos publicados</section>
+<section class="box"><h2>Por cobrar</h2><strong>{{ pending }}</strong> pedidos pendientes</section>
+<section class="box"><h2>Ventas confirmadas</h2><p>Últimos 30 días, desde {{ since }}</p>{% for entry in revenue %}<p><strong>{{ entry.amount }} {{ entry.currency }}</strong> · {{ entry.orders }} pedidos</p>{% empty %}<p>Sin ventas confirmadas en este período.</p>{% endfor %}</section></div>
+<section class="box"><h2>Pedidos recientes</h2>{% for order in recent %}<div class="row">
+<a href="{% url 'admin:operations_storeorder_change' order.pk %}">{{ order.customer }} · {{ order.created|date:"d/m/Y H:i" }}</a>
+<span>{{ order.total }} {{ order.currency }} · {{ order.get_status_display }}</span></div>{% empty %}<p>Los pedidos aparecerán aquí al confirmarse el carrito.</p>{% endfor %}</section>{% endblock %}
