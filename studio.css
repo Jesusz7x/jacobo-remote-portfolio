@@ -25,3 +25,21 @@
 #skills > p { max-width: 62ch; }
 #skills details { margin-top: 1.5rem; }
 #skills summary { cursor: pointer; font-weight: 650; }
+
+/* Portfolio masthead and product gallery */
+body { background: #f7f6f0; }
+header { padding-block: 1.35rem; }
+.hero { padding: clamp(2.25rem,5vw,4.5rem); margin-block: 1.5rem 3rem; background: linear-gradient(125deg,#102f2d,#1b4c40); color: #f8f6ea; border-radius: 1.25rem; }
+.hero h1 { font-size: clamp(2.8rem,6.1vw,6rem); line-height: 1; }
+.hero p { color: #d9e7dc; }
+.hero .action { background: #d6ecac; color: #163729; }
+.hero aside { background: #f1f1e7; border: 0; color: #173b30; box-shadow: 0 18px 45px #051d1c55; }
+.hero aside h2 { font-size: clamp(2rem,3.5vw,3rem); }
+.grid article { border-radius: 1rem; box-shadow: 0 8px 24px #19322a0c; }
+.grid .art { padding: 1rem; background: #c9dbce; }
+.grid article:nth-child(2) .art { background: #cfdeec; }
+.grid article:nth-child(3) .art { background: #e6d7e9; }
+.art img { border-radius: .4rem; box-shadow: 0 3px 12px #1b302521; }
+#empresa { padding: clamp(1.5rem,4vw,3rem); margin-bottom: 3rem; background: #e6edde; border-radius: 1rem; }
+#empresa a { margin: .5rem 1rem .5rem 0; }
+@media (max-width: 500px) { .hero { padding: 1.4rem; } .hero aside { padding: 1rem; } }

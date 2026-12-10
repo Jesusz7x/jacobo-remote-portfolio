@@ -38,3 +38,13 @@ section:not(.hero) { border-top: 1px solid var(--line); padding: 2.5rem 0; }
 #architecture p { max-width: 73ch; }
 @media (max-width: 780px) { .hero { grid-template-columns: 1fr; } }
 @media (max-width: 540px) { .workflow { grid-template-columns: 1fr; } }
+
+header { border-top: 4px solid var(--accent); }
+.brand { font-size: 1.35rem; letter-spacing: -.035em; }
+.hero { margin-top: 1rem; padding: clamp(1.4rem,4vw,3.5rem); border-radius: 1.1rem; background: color-mix(in srgb,var(--accent) 10%,white); }
+.hero h1 { color: var(--accent); }
+figure { padding: .75rem; background: var(--paper); border: 1px solid var(--line); border-radius: .85rem; }
+figure img { box-shadow: none; }
+figcaption { padding-inline: .25rem; }
+.workflow li { border-top: 4px solid var(--accent); box-shadow: 0 6px 16px #1a302009; }
+#sample { padding-inline: clamp(1rem,3vw,2rem); background: white; border-radius: .75rem; border: 1px solid var(--line); margin-bottom: 2rem; }

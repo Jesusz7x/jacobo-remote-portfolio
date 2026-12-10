@@ -41,3 +41,5 @@ if os.environ.get("TEAM_S3_BUCKET"):
 
 if os.getenv("TEAM_STATIC_MIDDLEWARE") == "1":
     MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
+
+TEMPLATES[0]["DIRS"] = [ROOT / "templates"]
