@@ -65,3 +65,7 @@ Para copias diarias, ejecuta `python manage.py daily_backup` en un proceso super
 ## Tienda digital StockPilot
 
 La tienda pública está en /tienda/ y el panel comercial en /stock/administracion/. Operación administra fichas, fotos, precios y archivos digitales. Solo los productos activos y publicados aparecen en el catálogo público. El pedido conserva el precio y el archivo de entrega de la fecha de compra. Supervisión confirma pagos externos o cancela pedidos pendientes desde el listado administrativo. Los pedidos gratuitos habilitan inmediatamente su descarga. El enlace privado del pedido da acceso al recibo y a las descargas habilitadas. La tienda no solicita números de tarjeta. El comando opcional seed_store recibe una carpeta con downloads/ y assets/product-screens/ del portafolio para distribuir sus tres paquetes gratuitos.
+
+### Pago en línea opcional
+
+Configura PAYPAL_MODE=sandbox, PAYPAL_CLIENT_ID y PAYPAL_CLIENT_SECRET en el gestor de secretos para probar PayPal Checkout con una cuenta de pruebas. Para cobros reales, una cuenta comercial habilitada para el país y la moneda del negocio debe proporcionar las credenciales de producción y PAYPAL_MODE=live. El comprador autoriza el pago en PayPal y al regresar pulsa «Confirmar y verificar pago». El servidor captura y contrasta el identificador del pedido, el estado, el importe y la moneda antes de habilitar el archivo. Sin credenciales, la tienda permite coordinar y confirmar pagos externos.

@@ -1,6 +1,8 @@
 {% extends "store/base.html" %}{% block title %}Mi pedido{% endblock %}
 {% block content %}<h1>Tu pedido</h1><section class="box"><p>Estado · <strong>{{ order.get_status_display }}</strong></p>
 <p>Referencia <code>{{ order.reference }}</code></p><p>Guarda esta dirección privada para volver a consultar el pedido y descargar los archivos. Quien tenga el enlace podrá acceder.</p>
+{% if paypal and order.status == "pendiente" %}<form method="post" action="{% url 'store-pay' order.reference %}">{% csrf_token %}<button>Pagar con PayPal</button></form>
+{% if order.payment_id %}<form method="post" action="{% url 'store-verify' order.reference %}">{% csrf_token %}<p>Tras autorizar el pago en PayPal, confirma aquí la operación para habilitar la descarga.</p><button>Confirmar y verificar pago</button></form>{% endif %}{% endif %}
 {% for line in order.lines.all %}<div class="row"><div><strong>{{ line.name }}</strong><p>{{ line.price }} {{ order.currency }}</p></div>
 {% if order.status == 'pagado' %}<a class="button" href="{% url 'store-download' order.reference line.pk %}">Descargar</a>{% endif %}</div>{% endfor %}
 <p class="total">Total <strong>{{ order.total }} {{ order.currency }}</strong></p></section>{% endblock %}

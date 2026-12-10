@@ -11,6 +11,7 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
+from .payments import enabled as paypal_enabled
 from .models import Product, StoreLine, StoreOrder
 
 
@@ -91,7 +92,7 @@ def cart(request):
 @never_cache
 def receipt(request, reference):
     order = get_object_or_404(StoreOrder, reference=reference)
-    response = render(request, "store/receipt.html", {"order": order})
+    response = render(request, "store/receipt.html", {"order": order, "paypal": paypal_enabled()})
     response["Referrer-Policy"] = "no-referrer"
     response["X-Robots-Tag"] = "noindex, nofollow"
     return response
@@ -119,7 +120,7 @@ class OrderAdmin(admin.ModelAdmin):
     list_display = ("reference", "created", "customer", "total", "currency", "status")
     list_filter = ("status", "currency", "created")
     search_fields = ("reference", "customer", "email")
-    readonly_fields = ("reference", "customer", "email", "currency", "total", "status", "created", "reviewer", "decided")
+    readonly_fields = ("reference", "customer", "email", "currency", "total", "status", "created", "reviewer", "decided", "payment_id", "capture_id")
     inlines = [LineInline]
     actions = ["confirm_payment", "cancel_order"]
 
@@ -133,7 +134,7 @@ class OrderAdmin(admin.ModelAdmin):
         return request.user.has_perm("operations.settle_storeorder")
 
     def change_status(self, request, queryset, status):
-        count = queryset.filter(status="pendiente").update(status=status, reviewer=request.user, decided=timezone.now())
+        count = queryset.filter(status="pendiente", payment_id="").update(status=status, reviewer=request.user, decided=timezone.now())
         self.message_user(request, f"Pedidos actualizados: {count}")
 
     @admin.action(permissions=["settle"], description="Confirmar pago recibido y habilitar descargas")

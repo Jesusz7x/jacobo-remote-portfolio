@@ -67,3 +67,23 @@ class StoreTests(TestCase):
         product.published=False
         product.save()
         self.assertNotContains(self.client.get(reverse("store-home")), "Libro")
+
+    def test_paypal_capture_must_match_the_saved_order(self):
+        from unittest.mock import patch
+        from .payments import verified_capture
+        self.order()
+        order = StoreOrder.objects.get()
+        order.payment_id = "PAYPAL-ORDER"
+        order.save(update_fields=["payment_id"])
+        capture = {"id":"CAPTURE-123", "status":"COMPLETED", "amount":{"currency_code":"USD","value":"14.00"}}
+        provider = {"id":order.payment_id,"status":"COMPLETED","purchase_units":[
+            {"reference_id":str(order.reference), "payments":{"captures":[capture]}}]}
+        self.assertIsNone(verified_capture(provider, order))
+        capture["amount"]["value"] = "15.00"
+        capture["amount"]["currency_code"] = "EUR"
+        self.assertIsNone(verified_capture(provider, order))
+        capture["amount"]["currency_code"] = "USD"
+        with patch("operations.payments.enabled", return_value=True), patch("operations.payments.bearer", return_value="Bearer test"), patch("operations.payments.api", return_value=provider):
+            self.client.post(reverse("store-verify", args=[order.reference]))
+        order.refresh_from_db()
+        self.assertEqual((order.status, order.capture_id), ("pagado", "CAPTURE-123"))

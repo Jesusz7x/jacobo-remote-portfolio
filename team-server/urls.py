@@ -1,4 +1,4 @@
-from operations import store
+from operations import payments, store
 from operations.views import product_photo, low_inventory, comparison_result, movement, movement_api
 from django.contrib import admin
 from django.urls import path
@@ -9,6 +9,8 @@ urlpatterns = [path("stock/productos/<int:pk>/foto/", product_photo, name="produ
 
 urlpatterns = [
     path("stock/administracion/", admin.site.admin_view(store.dashboard), name="store-dashboard"),
+    path("tienda/pedido/<uuid:reference>/pagar/", payments.checkout, name="store-pay"),
+    path("tienda/pedido/<uuid:reference>/verificar/", payments.finish, name="store-verify"),
     path("tienda/", store.catalog, name="store-home"),
     path("tienda/foto/<int:pk>/", store.photo, name="store-photo"),
     path("tienda/carrito/", store.cart, name="store-cart"),

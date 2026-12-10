@@ -126,6 +126,8 @@ class Product(models.Model):
 class StoreOrder(models.Model):
     import uuid
     reference = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    payment_id = models.CharField("pedido PayPal", max_length=80, blank=True)
+    capture_id = models.CharField("transacción PayPal", max_length=80, blank=True)
     customer = models.CharField("cliente", max_length=160)
     email = models.EmailField("correo del cliente")
     currency = models.CharField("moneda", max_length=3)
